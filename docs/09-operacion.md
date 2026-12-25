@@ -1,0 +1,33 @@
+# 09 · Operación / Operations
+
+[← Volver al README](../README.md)
+
+## Despliegue / Deployment
+
+1. Sube el repo a GitHub (rama `main`). / Push to GitHub.
+2. En Vercel: _Add New → Project_, importa el repo. `vercel.json` ya define framework Vite, `npm run build` y salida `dist`. Plan Hobby gratis. / Import in Vercel; `vercel.json` already configures it.
+3. Cada push a `main` publica solo. / Every push to `main` deploys.
+4. Cuando Vercel asigne el dominio, actualiza `URL_PUBLICA` en `src/config.ts` (va en el texto compartido). / Update `URL_PUBLICA` once the domain is known.
+
+`vite.config.ts` usa `base: './'`, así que también funciona detrás de un rewrite del portafolio (por ejemplo `/juego/`). / Works behind a portfolio rewrite.
+
+## Qué revisar si algo se cae / Troubleshooting
+
+| Síntoma / Symptom                                                                | Qué revisar / What to check                                                                                                                                                                                                                   |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| El sitio no carga / Site is down                                                 | Último deploy en Vercel (_Deployments_). Si el build falló, el log dice por qué y sigue publicada la versión anterior. / Check the latest Vercel deploy.                                                                                      |
+| CI en rojo / CI is red                                                           | Abre el job en _Actions_. Si fallan las e2e, descarga el artefacto `playwright-report`. / Download the `playwright-report` artifact.                                                                                                          |
+| `npm run validar` falla / fails                                                  | Una palabra `listo` sin fuente, repetida, sin 5 letras o que no está en `public/palabras/5.txt`, o el calendario apunta a algo que no existe. / A content rule is broken; the message says which.                                             |
+| "No está en la lista" con una palabra correcta / Valid word rejected             | Falta en `public/palabras/5.txt`; agrégala en orden y vuelve a validar. / Add it to the list.                                                                                                                                                 |
+| "Cargando palabras…" no se quita / Never stops loading                           | `palabras/5.txt` no se publicó o lo bloquea la red: revisa la pestaña Red del navegador. / Check the Network tab.                                                                                                                             |
+| Todos ven el reto de ayer / Everyone sees yesterday's word                       | El cambio es a las 00:00 de Colombia, no a la hora local. Si aun así no cambia, recarga sin caché. / The day changes at midnight Colombia time.                                                                                               |
+| Se acabó el calendario / Calendar ran out                                        | El juego repite el ciclo. `npm run validar` avisa 30 días antes por cada lista (palabras, municipios, dichos, categorías, sopas y crucigramas): agrega contenido y corre `npm run calendario`. / Validation warns 30 days ahead; add content. |
+| "No se pudieron cargar los municipios" / Towns fail to load                      | `public/datos/municipios.json` no está en el repo o no se publicó. Corre `npm run municipios`, haz commit del archivo y vuelve a desplegar. / The file is missing: generate it and commit it.                                                 |
+| `npm run municipios` falla / fails                                               | datos.gov.co caído o bloqueado por tu red: usa el workflow _Municipios_. Si dice "coordenadas fuera de Colombia", el DANE cambió un dato: revisa la fila que indica. / Use the workflow or check the reported row.                            |
+| El mapa no aparece / Map is missing                                              | `public/datos/mapa.json` no se publicó; el juego sigue funcionando con el buscador. Regenéralo con `npm run mapa` (usa `npx mapshaper`). / The game still works without it.                                                                   |
+| Un municipio no aparece / A town is missing                                      | Las áreas no municipalizadas no se pueden jugar. Si es un municipio nuevo, vuelve a descargar DIVIPOLA. / Non-municipal areas are excluded; re-download DIVIPOLA.                                                                             |
+| `npm run validar`: "no aparece como palabra en el texto" / Hidden word not found | La palabra `oculta` debe estar escrita igual que en `texto` (con tildes) y como palabra completa. / `oculta` must appear as a whole word in `texto`.                                                                                          |
+| `npm run calendario`: "No se pudieron ubicar…" / Word search can't be built      | Una sopa tiene palabras que no caben juntas en 10×10. Cambia la más larga por una más corta. / Swap the longest word for a shorter one.                                                                                                       |
+| Un crucigrama no sale / A crossword is missing                                   | Hacen falta al menos 5 palabras `listo` sin usar en `crucigramas.json`, una de ellas de 5 letras o más. / Needs 5+ unused words.                                                                                                              |
+| Las fuentes se ven distintas / Fonts look different                              | Google Fonts bloqueado; se usa la fuente de respaldo. / Fallback font in use.                                                                                                                                                                 |
+| Un recurso aparece bloqueado en la consola / Resource blocked in console         | La CSP de `vercel.json` no lo permite. La prueba e2e de CSP usa las mismas cabeceras. / The CSP in `vercel.json` blocks it.                                                                                                                   |
